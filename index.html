@@ -822,6 +822,7 @@ if (!sec.value) return "未揀位置 / Section。";
 var fm = resolvedForeman();
 if (!fm.value) return "未揀 Foreman。";
 if (fm.value === "其他" &&!fm.custom) return "Foreman 揀咗「其他」，要打返 Foreman 名。";
+if (!$("f-progress").value.trim()) return "未填今日工程進度。";
 if (totals().total === 0) return "未有任何工人，至少加一位。";
 return "";
 }
@@ -846,8 +847,11 @@ var site = resolvedSite(), sec = resolvedSection(), fm = resolvedForeman();
 return {
 date: $("f-date").value,
 site: site.custom || site.value,
+siteOpt: site.value,
 section: sec.custom || sec.value,
+sectionOpt: sec.value,
 foreman: fm.custom || fm.value,
+foremanOpt: fm.value,
 progress: $("f-progress").value.trim(),
 qty: $("f-qty").value.trim(),
 issue: $("f-issue").value.trim(),
@@ -866,12 +870,21 @@ var workerLines = rec.entries.map(function(e){ return e.name + "（" + (e.compan
 var otLines = rec.entries.map(function(e){ return e.name + "：中值" + (e.zhong ? "有" : "無") + "，OT" + (e.ot ? "有" : "無"); });
 var t = totals();
 var p = new URLSearchParams();
+/* 下拉格只可以傳有效選項：揀咗「其他」就傳「其他」，真正名寫入其他說明（Google 會拒收唔係選項嘅值，成張表唔入賬） */
+var coOpt = "其他", coLabel = "";
+if (companies.length === 1 && (companies[0] === "德運" || companies[0] === "分判")) coOpt = companies[0];
+else if (companies.length) coLabel = companies.join("、");
+var otherParts = ["總人數：" + t.total + " 人｜中值：" + t.zhong + " 人｜有 OT：" + t.ot + " 人"];
+if (rec.siteOpt === "其他" && rec.site) otherParts.push("地盤：" + rec.site);
+if (rec.sectionOpt === "其他" && rec.section) otherParts.push("Section：" + rec.section);
+if (coLabel) otherParts.push("公司：" + coLabel);
+if (rec.foremanOpt === "其他" && rec.foreman) otherParts.push("Foreman：" + rec.foreman);
 p.set(GF.date, rec.date);
-p.set(GF.site, rec.site);
-p.set(GF.section, rec.section);
-p.set(GF.company, companies.join("、"));
-p.set(GF.foreman, rec.foreman);
-p.set(GF.other, "總人數：" + t.total + " 人｜中值：" + t.zhong + " 人｜有 OT：" + t.ot + " 人");
+p.set(GF.site, rec.siteOpt || rec.site);
+p.set(GF.section, rec.sectionOpt || rec.section);
+p.set(GF.company, coOpt);
+p.set(GF.foreman, rec.foremanOpt || rec.foreman);
+p.set(GF.other, otherParts.join("；"));
 p.set(GF.workers, workerLines.join("\n"));
 p.set(GF.progress, rec.progress || "");
 p.set(GF.qty, rec.qty || "");
