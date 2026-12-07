@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>地盤每日出勤</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#FBF3DA;
+        --card:#FFFFFF;
+        --card-soft:#FFFDF4;
+        --ink:#1B1B18;
+        --muted:#6E6A5E;
+        --line:#1B1B18;
+        --yellow:#FFC61A;
+        --yellow-soft:#FFEC9E;
+        --green-bg:#DDF3E0;
+        --green-ink:#14532D;
+        --red:#D92D20;
+        --red-bg:#FDECEA;
+        --shadow:5px 5px 0 var(--line);
+        --shadow-sm:3px 3px 0 var(--line);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#15161A;
+          --card:#22242B;
+          --card-soft:#26282F;
+          --ink:#F3F0E6;
+          --muted:#A8A496;
+          --line:#EDE8DA;
+          --yellow:#FFC61A;
+          --yellow-soft:#5A4A08;
+          --green-bg:#1E3A28;
+          --green-ink:#9FE8B4;
+          --red:#FF7A70;
+          --red-bg:#3D1E1B;
+          --shadow:5px 5px 0 rgba(0,0,0,.85);
+          --shadow-sm:3px 3px 0 rgba(0,0,0,.85);
+          color-scheme: dark;
+        }
+      }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans TC","PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+        font-size:16px; line-height:1.5;
+        padding:14px 12px 36px;
+      }
+      .wrap{ max-width:660px; margin:0 auto; }
+      h1{ font-size:26px; font-weight:900; margin:2px 0 2px; letter-spacing:.5px; }
+      .sub{ color:var(--muted); font-size:14px; margin:0 0 14px; font-weight:500; }
+      .card{
+        background:var(--card); border:2px solid var(--line); border-radius:16px;
+        box-shadow:var(--shadow); padding:16px 14px; margin-bottom:20px;
+      }
+      .card h2{ font-size:18px; font-weight:900; margin:0 0 12px; display:flex; align-items:center; gap:8px; }
+      .card h2 .no{
+        background:var(--yellow); border:2px solid var(--line); border-radius:8px;
+        width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center;
+        font-size:15px; flex:none; color:#1B1B18;
+      }
+      label.flabel{ display:block; font-weight:700; font-size:15px; margin:14px 0 6px; }
+      label.flabel:first-of-type{ margin-top:0; }
+      .hint{ font-size:13px; color:var(--muted); font-weight:500; margin:4px 0 0; }
+      input[type="text"], input[type="date"], input[type="time"], input[type="number"], textarea, select{
+        width:100%; border:2px solid var(--line); border-radius:10px; background:var(--card-soft);
+        color:var(--ink); font:inherit; font-weight:500; padding:9px 12px;
+      }
+      textarea{ min-height:64px; resize:vertical; }
+      input:focus, textarea:focus, select:focus{ outline:3px solid var(--yellow); outline-offset:1px; }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+      .chip{
+        border:2px solid var(--line); border-radius:999px; background:var(--card-soft); color:var(--ink);
+        font:inherit; font-weight:700; font-size:15px; padding:8px 16px; min-height:44px; cursor:pointer;
+      }
+      .chip[aria-pressed="true"]{ background:var(--yellow); color:#1B1B18; box-shadow:var(--shadow-sm); }
+      .chip.add{ border-style:dashed; font-weight:700; }
+      .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      @media (max-width:420px){ .row2{ grid-template-columns:1fr; } }
+
+      /* stats */
+      .stats{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
+      .stat{ border:2px solid var(--line); border-radius:12px; padding:8px 6px; text-align:center; background:var(--card-soft); }
+      .stat.total{ background:var(--green-bg); }
+      .stat .k{ font-size:13px; font-weight:700; color:var(--muted); }
+      .stat.total .k{ color:var(--green-ink); }
+      .stat .v{ font-size:24px; font-weight:900; line-height:1.15; }
+      .stat .v small{ font-size:14px; font-weight:700; }
+      .actions{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+      .btn{
+        border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink);
+        font:inherit; font-weight:700; font-size:15px; padding:8px 14px; min-height:44px; cursor:pointer;
+        display:inline-flex; align-items:center; gap:7px; box-shadow:var(--shadow-sm);
+      }
+      .btn:active{ transform:translate(2px,2px); box-shadow:1px 1px 0 var(--line); }
+      .btn.primary{ background:var(--yellow); color:#1B1B18; }
+      .btn.wa{ background:#25D366; color:#0B3D20; }
+      .btn.block{ width:100%; justify-content:center; }
+      .btn.small{ min-height:40px; font-size:14px; padding:6px 12px; box-shadow:none; }
+      .notice{
+        border:2px solid var(--line); border-radius:10px; background:var(--yellow-soft);
+        padding:9px 12px; font-size:14px; font-weight:700; margin:10px 0; display:flex; gap:8px; align-items:flex-start;
+      }
+      .notice button{ margin-left:auto; flex:none; }
+
+      /* company blocks */
+      .co{ border:2px solid var(--line); border-radius:14px; background:var(--card-soft); padding:12px 10px; margin-top:14px; }
+      .co-head{ display:flex; gap:8px; align-items:center; }
+      .co-head input{ font-weight:900; font-size:17px; }
+      .co-count{ flex:none; border:2px solid var(--line); border-radius:999px; background:var(--card); font-weight:900; font-size:14px; padding:4px 12px; min-height:36px; display:inline-flex; align-items:center; }
+      .iconbtn{
+        flex:none; width:44px; height:44px; border:2px solid var(--line); border-radius:10px; background:var(--card);
+        color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0;
+      }
+      .iconbtn svg{ width:20px; height:20px; }
+      .worker{ border:2px solid var(--line); border-radius:12px; background:var(--card); padding:10px; margin-top:10px; }
+      .w-top{ display:flex; gap:8px; align-items:center; }
+      .w-name{ font-weight:700; }
+      .w-job{ flex:none; font-size:12px; font-weight:700; color:var(--muted); border:1.5px solid var(--muted); border-radius:999px; padding:2px 9px; white-space:nowrap; }
+      .w-new{ flex:none; font-size:12px; font-weight:900; color:#1B1B18; background:var(--yellow); border:1.5px solid var(--line); border-radius:999px; padding:2px 9px; }
+      .w-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
+      .w-grid label, .w-ot label{ font-size:12px; font-weight:700; color:var(--muted); display:block; margin-bottom:2px; }
+      .w-grid input{ padding:6px 9px; min-height:42px; }
+      .w-bottom{ display:flex; gap:10px; align-items:flex-end; margin-top:9px; flex-wrap:wrap; }
+      .zhong{
+        display:inline-flex; align-items:center; gap:8px; border:2px solid var(--line); border-radius:10px;
+        background:var(--card-soft); padding:7px 12px; min-height:44px; font-weight:900; cursor:pointer; user-select:none;
+      }
+      .zhong input{ width:22px; height:22px; accent-color:#1E9E4A; margin:0; }
+      .w-ot{ margin-left:auto; }
+      .addrow{ margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+
+      /* 工人名單揀人 */
+      .picker{ position:fixed; inset:0; z-index:90; background:rgba(20,18,10,.5); display:flex; align-items:flex-end; justify-content:center; }
+      .picker-box{ background:var(--card); border:2px solid var(--line); border-bottom:none; border-radius:16px 16px 0 0; width:100%; max-width:660px; max-height:88vh; display:flex; flex-direction:column; padding:14px 12px calc(12px + env(safe-area-inset-bottom)); }
+      .picker-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+      .picker-head strong{ font-size:17px; font-weight:900; }
+      .picker-head span{ margin-left:auto; font-weight:900; white-space:nowrap; }
+      .picker-list{ overflow-y:auto; margin-top:10px; border:2px solid var(--line); border-radius:12px; background:var(--card-soft); }
+      .prow{ display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1.5px solid var(--line); cursor:pointer; min-height:48px; margin:0; }
+      .prow:last-child{ border-bottom:none; }
+      .prow input{ width:22px; height:22px; accent-color:#1E9E4A; flex:none; margin:0; }
+      .prow .pname{ font-weight:700; }
+      .prow .w-job{ margin-left:auto; }
+      .picker-foot{ display:flex; gap:10px; margin-top:12px; }
+      .picker-foot .btn{ flex:1; justify-content:center; min-height:50px; }
+
+      /* output */
+      pre.report{
+        background:var(--card-soft); border:2px solid var(--line); border-radius:12px; padding:12px;
+        font-family:"Noto Sans Mono",ui-monospace,monospace; font-size:13.5px; line-height:1.65;
+        white-space:pre-wrap; word-break:break-word; margin:0 0 12px; max-height:380px; overflow:auto;
+      }
+      .err{ display:none; border:2px solid var(--red); background:var(--red-bg); color:var(--red); border-radius:10px; padding:9px 12px; font-weight:700; font-size:14px; margin-bottom:10px; }
+      .err.show{ display:block; }
+      .field-bad{ outline:3px solid var(--red) !important; }
+
+      /* sticky bar */
+      .sticky{
+        position:fixed; left:0; right:0; bottom:0; z-index:40;
+        background:var(--card); border-top:2.5px solid var(--line);
+        padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+      .sticky .in{ max-width:660px; margin:0 auto; display:flex; gap:10px; align-items:center; }
+      .sticky .sum{ font-weight:900; font-size:15px; white-space:nowrap; }
+      .sticky .sum small{ display:block; font-size:12px; color:var(--muted); font-weight:700; }
+      .sticky .btn{ flex:1; justify-content:center; font-size:16px; min-height:52px; }
+
+      .toast{
+        position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px); z-index:80;
+        background:var(--ink); color:var(--bg); font-weight:700; font-size:15px; border-radius:999px;
+        padding:10px 20px; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; max-width:92vw; text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      @media print{ .sticky, .actions, .addrow, .iconbtn, .stepper button{ display:none !important; } body{ padding-bottom:0; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>地盤每日出勤</h1>
+      <p class="sub">科文每日填一次，填完㩒「交表」就直接入返 office 後台對數，唔使出檔案。</p>
+
+      <!-- 1 基本資料 -->
+      <section class="card" aria-label="基本資料">
+        <h2><span class="no">1</span>日期、地盤、Foreman</h2>
+
+        <div style="max-width:230px;">
+          <label class="flabel" for="f-date">日期</label>
+          <input type="date" id="f-date" />
+          <p class="hint" id="date-readout" style="font-weight:900; color:var(--ink);"></p>
+        </div>
+
+        <label class="flabel">地盤 / Project</label>
+        <div class="chips" id="site-chips" role="group" aria-label="選擇地盤"></div>
+        <div id="site-custom-wrap" style="display:none; margin-top:10px;">
+          <input type="text" id="f-site-custom" placeholder="打返地盤 / 位置名" autocomplete="off" />
+          <p class="hint">揀咗「其他」或者新增地盤，喺呢度打返個名。</p>
+        </div>
+
+        <label class="flabel">位置 / Section</label>
+        <div class="chips" id="section-chips" role="group" aria-label="選擇 Section"></div>
+        <div id="section-custom-wrap" style="display:none; margin-top:10px;">
+          <input type="text" id="f-section-custom" placeholder="新位置名（選填），例如：沙田路 ELS7" autocomplete="off" />
+          <p class="hint">有新位置名先打，冇名就留空，照交得。</p>
+        </div>
+
+        <label class="flabel">Foreman 姓名</label>
+        <div class="chips" id="foreman-chips" role="group" aria-label="選擇 Foreman"></div>
+        <div id="foreman-custom-wrap" style="display:none; margin-top:10px;">
+          <input type="text" id="f-foreman-custom" placeholder="打返 Foreman 名" autocomplete="off" />
+        </div>
+      </section>
+
+      <!-- 2 按公司出勤 -->
+      <section class="card" aria-label="按公司出勤">
+        <h2><span class="no">2</span>按公司出勤</h2>
+        <div class="stats">
+          <div class="stat total"><div class="k">總人數</div><div class="v"><span id="st-total">0</span><small> 人</small></div></div>
+          <div class="stat"><div class="k">中值</div><div class="v"><span id="st-zhong">0</span><small> 人</small></div></div>
+          <div class="stat"><div class="k">有 OT</div><div class="v"><span id="st-ot">0</span><small> 人</small></div></div>
+        </div>
+        <div class="notice" id="autoload-notice" style="display:none;">
+          <span id="autoload-text"></span>
+          <button type="button" class="btn small" id="autoload-undo" style="display:none;">撤銷</button>
+          <button type="button" class="btn small primary" id="autoload-load" style="display:none;">載入</button>
+        </div>
+        <div id="companies"></div>
+        <div class="addrow">
+          <button type="button" class="btn primary" id="btn-add-company">＋ 加公司 / 分判</button>
+        </div>
+        <p class="hint">揀好地盤同 Section，會即刻自動入返嗰個地盤＋Section 對上一次（通常係昨日）出勤啲人名，唔使每日再搵；揀公司亦會入返嗰間公司啲名。入嚟嘅淨係名，中值同 OT 要當日自己剔；唔啱就刪、唔夠就加。每人一行：唔使填返工、收工時間；有中值就剔「中值」，有 OT 就剔「OT」。</p>
+      </section>
+
+      <!-- 3 今日進度 -->
+      <section class="card" aria-label="今日進度">
+        <h2><span class="no">3</span>今日進度</h2>
+        <label class="flabel" for="f-progress">今日工程進度</label>
+        <textarea id="f-progress" placeholder="例如：ELS9 鑽樁、落籠"></textarea>
+        <label class="flabel" for="f-qty">完成數量</label>
+        <input type="text" id="f-qty" placeholder="例如：完成 3 支樁，鑽咗 45 米" autocomplete="off" />
+        <label class="flabel" for="f-issue">問題 / 跟進</label>
+        <textarea id="f-issue" placeholder="冇就留空"></textarea>
+        <label class="flabel" for="f-tomorrow">聽日安排</label>
+        <textarea id="f-tomorrow" placeholder="冇就留空"></textarea>
+      </section>
+
+      <!-- 4 核對同交表 -->
+      <section class="card" aria-label="核對同交表">
+        <h2><span class="no">4</span>核對同交表</h2>
+        <div class="err" id="err-box" role="alert"></div>
+        <div id="submit-area">
+          <pre class="report" id="report-preview"></pre>
+          <button type="button" class="btn primary block" id="btn-submit" style="font-size:18px; min-height:56px;">交表</button>
+          <div id="fallback-area" style="display:none; margin-top:12px;">
+            <a class="btn primary block" id="btn-gform" href="#" target="_blank" rel="noopener" style="text-decoration:none; font-size:16px; min-height:52px;">開 Google 表格直接交表</a>
+            <p class="hint">如果交唔到，撳上面個掣會開返 Google 表格，資料已經預先填好，喺嗰度撳「提交」就會入到 office 後台。</p>
+          </div>
+          <p class="hint">撳「交表」會即刻將呢張表傳入 office 後台（Google 表格），office 喺後台就睇到同對數，唔使再出 CSV 檔案、唔使再傳檔案。</p>
+        </div>
+        <div id="success-area" style="display:none;">
+          <div class="notice" style="background:var(--green-bg);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+            <span>已提交，記錄已入表。</span>
+          </div>
+          <p class="hint" id="success-detail"></p>
+          <div class="actions">
+            <button type="button" class="btn" id="btn-copy-report">複製報告文字</button>
+          </div>
+          <button type="button" class="btn primary block" id="btn-new-form" style="min-height:52px;">開新一張</button>
+        </div>
+      </section>
+
+    </div>
+
+    <datalist id="co-names">
+      <option value="德運"></option>
+      <option value="華南"></option>
+      <option value="路橋"></option>
+      <option value="利華"></option>
+    </datalist>
+
+    <div class="picker" id="picker" style="display:none;" role="dialog" aria-label="喺名單揀德運工人">
+      <div class="picker-box">
+        <div class="picker-head"><strong>德運工人名單</strong><span id="picker-count"></span></div>
+        <input type="text" id="picker-search" placeholder="打名或者工種搵人" autocomplete="off" />
+        <div class="picker-list" id="picker-list"></div>
+        <div class="picker-foot">
+          <button type="button" class="btn" id="picker-cancel">取消</button>
+          <button type="button" class="btn primary" id="picker-done">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <iframe name="gf-frame" id="gf-frame" style="display:none;" title="Google 表格交表" aria-hidden="true"></iframe>
+    <form id="gf-form" method="post" target="gf-frame" style="display:none;" aria-hidden="true"></form>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    var FOREMEN = ["郭偉源","莫文康","何榮龍","林文杰","鄭浚銘","姚浩嵐","黃智平","布京政","梁信祥","杜志武","陳啟威","吳華德"];
+    var SITES = ["Q2028 沙田 T4 路","Q1993 元朗南","Q2240 啟德","屯門泳池 A16","USS1 宋皇臺","Q2281 牛潭尾水廠","Q2163 柴灣泳池","Q1878 東涌","Q1991 堅尼地城","Q1918 博愛 Lift","Q2258 學校加 Lift","將軍澳地盤"];
+    var SECTIONS = ["沙田路 ELS9","車公廟 ELS5","車公廟 ELS8","沙田頭村"];
+    var ROSTER = [{"name":"劉偉德","job":"Site Agent"},{"name":"劉偉明","job":"Site Agent"},{"name":"蔣學賢","job":"高級電工"},{"name":"鄭志平","job":"Superintendent"},{"name":"陳偉成","job":"細吊車司機"},{"name":"池玉香","job":"倉務員"},{"name":"郭偉源","job":"S. Foreman"},{"name":"莫文康","job":"S. Foreman"},{"name":"何榮龍","job":"Foreman"},{"name":"施景庭","job":"大車司機"},{"name":"林文杰","job":"Foreman"},{"name":"鄭浚銘","job":"Foreman"},{"name":"姚浩嵐","job":"Foreman"},{"name":"尹志明","job":"大吊車司機"},{"name":"張子晞","job":"Project Manager (BP)"},{"name":"李國成","job":"大偈"},{"name":"歐陽少勇","job":"大吊車司機"},{"name":"姚承楓","job":"Construction Manager (BP)"},{"name":"羅貴光","job":"Site Agent (BP)"},{"name":"杜志武","job":"Foreman (BP)"},{"name":"曾向明","job":"Assistant Engineer (BP)"},{"name":"黃智平","job":"Foreman"},{"name":"陳啟威","job":"Foreman (BP)"},{"name":"陳敬全","job":"貨倉保安員"},{"name":"吳華德","job":"General Foreman (BP)"},{"name":"布京政","job":"Foreman"},{"name":"梁信祥","job":"S. Foreman"},{"name":"Hernandez Herminigildo Jr. H.","job":"Mechanical Fitter"},{"name":"吳育輝","job":"大偈"},{"name":"邱志成","job":"什項"},{"name":"石北喜","job":"灌漿什項"},{"name":"蔡細取","job":"(細機)機手"},{"name":"梁金明","job":"灌漿什項"},{"name":"曾潤祥","job":"焊工"},{"name":"單俊賢","job":"灌漿什項"},{"name":"胡廣能","job":"(大機)機手"},{"name":"謝慶球","job":"焊工"},{"name":"梁帶金","job":"焊工"},{"name":"莫鎮杰","job":"吊機機手"},{"name":"周樹根","job":"(大機)機手"},{"name":"鄭梓鋒","job":"(大機)機手"},{"name":"石志有","job":"(細機)跟機"},{"name":"石天永","job":"(細機)機手"},{"name":"吳海洲","job":"(大機)跟機"},{"name":"Khan Nawajid","job":"(大機)跟機"},{"name":"林斯朗","job":"(大機)機手"},{"name":"叶荣先","job":"(細機)跟機"},{"name":"陳可輝","job":"吊機機手"},{"name":"馬蘇賢","job":"焊工"},{"name":"李寶興","job":"助理鑽機手 (BP)"},{"name":"潘偉文","job":"(大機)帶機"},{"name":"植偉彬","job":"焊工"},{"name":"梁杰龍","job":"焊工"},{"name":"鍾應雄","job":"吊機機手"},{"name":"余炳達","job":"吊機機手(BP)"},{"name":"陳夢麟","job":"(細機)機手"},{"name":"趙培","job":"焊工"},{"name":"馬志明","job":"吊機機手"},{"name":"梁啟華","job":"焊工 (BP)"},{"name":"章宗潮","job":"焊工 (BP)"},{"name":"Sarfraz","job":"(大機)跟機"},{"name":"羅耀明","job":"叻架 (BP)"},{"name":"曾家曦","job":"(細機)跟機"},{"name":"馮新喜","job":"焊工"},{"name":"李耀竣","job":"焊工"},{"name":"葉志強","job":"吊機機手"},{"name":"王志杰","job":"(細機)跟機"},{"name":"林悅標","job":"焊工"},{"name":"陳梓騰","job":"叻架 (BP)"},{"name":"林苡泰","job":"(大機)跟機"},{"name":"黃錦榮","job":"(大機)機手"},{"name":"何劍文","job":"吊機機手"},{"name":"郭永航","job":"(細機)跟機"},{"name":"Qasim Muhammad Ali","job":"(大機)跟機"},{"name":"梁恩雄","job":"吊機機手"},{"name":"刁偉文","job":"什項工"},{"name":"劉大偉","job":"吊機機手"},{"name":"梁金明（新)","job":"焊工"},{"name":"張衛國","job":"焊工"},{"name":"徐錦仁","job":"焊工"},{"name":"王欽金","job":"助理維修員"},{"name":"張錦華","job":"(大機)跟機"},{"name":"温偉業","job":"(大機)跟機"},{"name":"楊偉業","job":"鑽機機手(BP)"},{"name":"羅金生","job":"什項工"},{"name":"駱錦財","job":"焊工"},{"name":"梁文柏","job":"叻架(BP)"},{"name":"陳偉強","job":"吊機機手"},{"name":"王耀燦","job":"(大機)跟機"},{"name":"羅沛賢","job":"(大機)帶機"},{"name":"何金娣","job":"(大機)機手"},{"name":"陳焕城","job":"吊機機手"},{"name":"何熙文","job":"(大機)機手(華南)"},{"name":"蔡威程","job":"吊機機手(華南)"},{"name":"陳俊烈","job":"(大機)跟機(華南)"},{"name":"陳煜尤","job":"吊機機手"},{"name":"毛栢威","job":"(大機)帶機"},{"name":"王展健","job":"叻架(BP)"},{"name":"簡瓦卡","job":"叻架"},{"name":"簡法漢","job":"叻架"},{"name":"Khan Umar Ali","job":"(大機)帶機"},{"name":"布添寶","job":"叻架(BP)"},{"name":"邱惠彬","job":"什項工"},{"name":"王東成","job":"大機機手"},{"name":"黃偉炫","job":"吊機手 (BP)"},{"name":"陳楚文","job":"(細機)跟機"},{"name":"蔡建邦","job":"(大機)跟機"},{"name":"施文續","job":"磨樁機手 (BP)"},{"name":"陳建華","job":"焊工"},{"name":"周俊汶","job":"吊機機手"},{"name":"黃志傑","job":"(大機)跟機"},{"name":"陳隨源","job":"(大機)跟機"},{"name":"嚴健忠","job":"炮機機手"},{"name":"翁柏熹","job":"(細機)跟機"},{"name":"羅文懋","job":"焊工"},{"name":"陳耀忠","job":"吊機機手"},{"name":"戴文奕","job":"(大機)機手"},{"name":"Mehdi Muhammad Mateen","job":"(大機)跟機"},{"name":"劉冠鴻","job":"吊機機手"},{"name":"郭鍵俊","job":"吊機機手"},{"name":"李喜斌","job":"(大機)跟機"},{"name":"黃仲謙","job":"焊工"},{"name":"張永峰","job":"焊工"},{"name":"KHAN, Adil","job":"(大機) 跟機"},{"name":"譚海桃","job":"什項工 (路橋)"},{"name":"陳志堅","job":"什項工 (路橋)"},{"name":"蕭柏林","job":"叻架 (路橋)"},{"name":"李德明","job":"什項工 (路橋)"},{"name":"熊安明","job":"什項工 (路橋)"},{"name":"李錦旋","job":"什項工 (路橋)"},{"name":"柯華生","job":"(路橋)什項"}];
+    var LS_KEY = "takwan-attendance-last-v1";
+
+    /* ---------- 狀態 ---------- */
+    var uid = 1;
+    function mkWorker(name, job){
+      return { id: uid++, name: name || "", job: job || "", zhong: true, ot: false };
+    }
+    var state = {
+      site: "", siteCustom: false,
+      section: "", sectionCustom: false,
+      foreman: "", foremanCustom: false,
+      autoStamp: "", formTouched: false, autoLoaded: false,
+      companies: [ { id: uid++, name: "德運", workers: [] } ]
+    };
+
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function todayStr(){
+      var d = new Date();
+      var m = ("0" + (d.getMonth() + 1)).slice(-2), day = ("0" + d.getDate()).slice(-2);
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+    var WEEK = ["日","一","二","三","四","五","六"];
+    function dateLabel(str){
+      if (!str) return "";
+      var p = str.split("-");
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return str + "（星期" + WEEK[d.getDay()] + "）";
+    }
+    var toastTimer = null;
+    function toast(msg){
+      var t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+    }
+
+    /* ---------- chips ---------- */
+    function buildChips(containerId, items, customLabel, current, customActive, onPick){
+      var box = $(containerId); box.innerHTML = "";
+      items.forEach(function(it){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = it;
+        b.setAttribute("aria-pressed", (!customActive && current === it) ? "true" : "false");
+        b.addEventListener("click", function(){ onPick(it, false); });
+        box.appendChild(b);
+      });
+      var c = document.createElement("button");
+      c.type = "button"; c.className = "chip add"; c.textContent = customLabel;
+      c.setAttribute("aria-pressed", customActive ? "true" : "false");
+      c.addEventListener("click", function(){ onPick("", true); });
+      box.appendChild(c);
+    }
+    function renderChips(){
+      buildChips("site-chips", SITES, "＋ 其他 / 新增地盤", state.site, state.siteCustom, function(v, custom){
+        state.site = custom ? "" : v; state.siteCustom = custom;
+        $("site-custom-wrap").style.display = custom ? "block" : "none";
+        if (custom) $("f-site-custom").focus();
+        renderChips(); refresh(); tryAutoLoad();
+      });
+      buildChips("section-chips", SECTIONS, "其他", state.section, state.sectionCustom, function(v, custom){
+        state.section = custom ? "" : v; state.sectionCustom = custom;
+        $("section-custom-wrap").style.display = custom ? "block" : "none";
+        if (custom) $("f-section-custom").focus();
+        renderChips(); refresh(); tryAutoLoad();
+      });
+      buildChips("foreman-chips", FOREMEN, "其他", state.foreman, state.foremanCustom, function(v, custom){
+        state.foreman = custom ? "" : v; state.foremanCustom = custom;
+        $("foreman-custom-wrap").style.display = custom ? "block" : "none";
+        if (custom) $("f-foreman-custom").focus();
+        renderChips(); refresh();
+      });
+    }
+
+    /* ---------- 工人行 ---------- */
+    var TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13"/></svg>';
+    function workerHTML(w, scope, ci, wi){
+      var h = '<div class="worker" data-scope="' + scope + '" data-ci="' + ci + '" data-wi="' + wi + '">';
+      h += '<div class="w-top">';
+      h += '<input type="text" class="w-name" data-f="name" value="' + esc(w.name) + '" placeholder="工人姓名" autocomplete="off" />';
+      if (w.job) h += '<span class="w-job">' + esc(w.job) + '</span>';
+      h += '<button type="button" class="iconbtn" data-act="del" aria-label="刪除呢位工人">' + TRASH + '</button>';
+      h += '</div>';
+      h += '<div class="w-bottom">';
+      h += '<label class="zhong"><input type="checkbox" data-f="zhong"' + (w.zhong ? " checked" : "") + ' />中值</label>';
+      h += '<label class="zhong"><input type="checkbox" data-f="ot"' + (w.ot ? " checked" : "") + ' />有 OT</label>';
+      h += '</div></div>';
+      return h;
+    }
+    function renderCompanies(){
+      var box = $("companies"); box.innerHTML = "";
+      state.companies.forEach(function(co, ci){
+        var named = co.workers.filter(function(w){ return w.name.trim(); }).length;
+        var h = '<div class="co" data-ci="' + ci + '">';
+        h += '<div class="co-head"><input type="text" class="co-name" value="' + esc(co.name) + '" placeholder="公司名" list="co-names" autocomplete="off" aria-label="公司名" />';
+        h += '<span class="co-count">' + named + ' 人</span>';
+        h += '<button type="button" class="iconbtn" data-act="del-company" aria-label="刪除成間公司">' + TRASH + '</button></div>';
+        co.workers.forEach(function(w, wi){ h += workerHTML(w, "co", ci, wi); });
+        h += '<div class="addrow"><button type="button" class="btn small" data-act="add-worker">＋ 加工人</button>';
+        if (co.name.trim() === "德運") h += '<button type="button" class="btn small" data-act="pick">喺名單揀工人</button>';
+        h += '</div></div>';
+        box.innerHTML += h;
+      });
+    }
+</script>
+
+<script>
+"use strict";
+/* ---------- 讀取目前填咗嘅資料 ---------- */
+function resolvedSite(){
+if (state.siteCustom) return { value: "其他", custom: $("f-site-custom").value.trim()};
+return { value: state.site, custom: ""};
+}
+function resolvedSection(){
+if (state.sectionCustom) return { value: "其他", custom: $("f-section-custom").value.trim()};
+return { value: state.section, custom: ""};
+}
+function resolvedForeman(){
+if (state.foremanCustom) return { value: "其他", custom: $("f-foreman-custom").value.trim()};
+return { value: state.foreman, custom: ""};
+}
+function allEntries(){
+/* 回傳 [{name, job, zhong, ot, company}]，冇名嘅行唔計 */
+var out = [];
+state.companies.forEach(function(co){
+var cn = co.name.trim();
+co.workers.forEach(function(w){
+if (!w.name.trim()) return;
+out.push({ name: w.name.trim(), job: w.job, zhong:!!w.zhong, ot:!!w.ot, company: cn});
+});
+});
+return out;
+}
+function totals(){
+var es = allEntries();
+var z = 0, ot = 0;
+es.forEach(function(e){ if (e.zhong) z++; if (e.ot) ot++;});
+return { total: es.length, zhong: z, ot: ot};
+}
+function buildReport(){
+var t = totals();
+var site = resolvedSite(), sec = resolvedSection(), fm = resolvedForeman();
+var siteTxt = site.custom || site.value || "（未揀地盤）";
+var secTxt = sec.custom || sec.value || "（未揀位置）";
+var fmTxt = fm.custom || fm.value || "（未揀 Foreman）";
+var lines = [];
+lines.push("" + dateLabel($("f-date").value));
+lines.push("地盤：" + siteTxt);
+lines.push("位置：" + secTxt);
+lines.push("Foreman：" + fmTxt);
+lines.push("總人數：" + t.total + " 人｜中值：" + t.zhong + " 人｜有 OT：" + t.ot + " 人");
+var es = allEntries();
+var byCo = {}, order = [];
+es.forEach(function(e){
+var k = e.company || "（未填公司）";
+if (!byCo[k]){ byCo[k] = []; order.push(k);}
+byCo[k].push(e);
+});
+order.forEach(function(k){
+lines.push("");
+lines.push("— " + k + "（" + byCo[k].length + " 人）—");
+byCo[k].forEach(function(e){
+lines.push(e.name + " OT" + (e.ot? "有": "無") + " 中值" + (e.zhong? "有": "無"));
+});
+});
+var prog = $("f-progress").value.trim(), qty = $("f-qty").value.trim();
+var issue = $("f-issue").value.trim(), tmr = $("f-tomorrow").value.trim();
+if (prog){ lines.push(""); lines.push("進度：" + prog);}
+if (qty) lines.push("完成數量：" + qty);
+if (issue) lines.push("問題：" + issue);
+if (tmr) lines.push("聽日安排：" + tmr);
+return lines.join("\n");
+}
+function refresh(){
+var t = totals();
+$("st-total").textContent = t.total;
+$("st-zhong").textContent = t.zhong;
+$("st-ot").textContent = t.ot;
+$("date-readout").textContent = "填表日期：" + dateLabel($("f-date").value);
+$("report-preview").textContent = buildReport();
+}
+
+/* ---------- 公司 / 工人編輯（事件委派） ---------- */
+function findWorker(scope, ci, wi){
+return state.companies[ci].workers[wi];
+}
+function bindWorkerEvents(root){
+root.addEventListener("input", function(ev){
+var el = ev.target;
+var wEl = el.closest(".worker");
+if (wEl && el.dataset.f && el.type !== "checkbox"){
+var w = findWorker(wEl.dataset.scope, Number(wEl.dataset.ci), Number(wEl.dataset.wi));
+if (!w) return;
+w[el.dataset.f] = el.value;
+if (el.dataset.f === "name") state.formTouched = true;
+refresh(); return;
+}
+if (el.classList.contains("co-name")){
+var coEl = el.closest(".co");
+state.companies[Number(coEl.dataset.ci)].name = el.value;
+refresh();
+}
+});
+root.addEventListener("change", function(ev){
+var el = ev.target;
+var wEl = el.closest(".worker");
+if (wEl && (el.dataset.f === "zhong" || el.dataset.f === "ot")){
+var w = findWorker(wEl.dataset.scope, Number(wEl.dataset.ci), Number(wEl.dataset.wi));
+if (w){ w[el.dataset.f] = el.checked; refresh();}
+return;
+}
+if (el.classList.contains("co-name")){
+var coEl2 = el.closest(".co");
+var co2 = state.companies[Number(coEl2.dataset.ci)];
+maybePrefill(co2);
+renderCompanies(); refresh();
+}
+});
+root.addEventListener("click", function(ev){
+var btn = ev.target.closest("[data-act]");
+if (!btn) return;
+var act = btn.dataset.act;
+var coEl = btn.closest(".co");
+var wEl = btn.closest(".worker");
+if (act === "del"){
+state.companies[Number(wEl.dataset.ci)].workers.splice(Number(wEl.dataset.wi), 1);
+state.formTouched = true;
+renderCompanies(); refresh(); toast("已刪除"); return;
+}
+if (act === "pick"){
+openPicker(Number(coEl.dataset.ci)); return;
+}
+if (act === "del-company"){
+state.companies.splice(Number(coEl.dataset.ci), 1);
+state.formTouched = true;
+renderCompanies(); refresh(); toast("已刪除成間公司"); return;
+}
+if (act === "add-worker"){
+state.companies[Number(coEl.dataset.ci)].workers.push(mkWorker("", ""));
+state.formTouched = true;
+renderCompanies(); refresh(); return;
+}
+});
+}
+bindWorkerEvents($("companies"));
+
+$("btn-add-company").addEventListener("click", function(){
+state.companies.push({ id: uid++, name: "", workers: [mkWorker("", "")]});
+state.formTouched = true;
+renderCompanies(); refresh();
+var inputs = document.querySelectorAll(".co-name");
+if (inputs.length) inputs[inputs.length - 1].focus();
+});
+
+/* ---------- 上一張表名單：按地盤＋Section 分開存；揀咗公司自動預設（淨入名，中值／OT 唔預剔） ---------- */
+var LS_HIST = "takwan-attendance-history-v2";
+/* ---------- 內置預設名單（由科文報工記錄整理，任何手機第一次開都會識） ---------- */
+var PRESET_HISTORY = (function(){
+function W(n, j){ return { name: n, job: j || "" }; }
+function C(n, ws){ return { name: n, workers: ws }; }
+function R(d, cos){ return { date: d, companies: cos }; }
+var h = {};
+h["Q2028 沙田 T4 路|車公廟 ELS5"] = R("2026-12-05", [
+  C("德運", [W("鄭浚銘","Foreman"), W("何劍文","吊機機手"), W("石天永","(細機)機手"), W("葉榮先","(細機)跟機"), W("陳楚文","(細機)跟機"), W("陳啟威","Foreman (BP)"), W("何金娣","(大機)機手"), W("王志杰","(細機)跟機"), W("羅沛賢","(大機)帶機"), W("陳建華","焊工")]),
+  C("智建", [W("邱洋")])
+]);
+h["Q2028 沙田 T4 路|車公廟 ELS8"] = R("2026-12-05", [
+  C("德運", [W("葉志強","吊機機手")]),
+  C("合和", [W("黎振剛"), W("張文漢"), W("劉偉漢")]),
+  C("河西", [W("駱錦財","焊工")])
+]);
+h["Q2028 沙田 T4 路|沙田頭村"] = R("2026-12-05", [
+  C("河西", [W("陳俊烈","(大機)跟機(華南)"), W("駱錦財","焊工")]),
+  C("河東", [W("蔡威程","吊機機手(華南)"), W("何熙文","(大機)機手(華南)"), W("乐文明"), W("羅文懋","焊工"), W("陳煥成")])
+]);
+h["Q1993 元朗南|其他"] = R("2026-12-04", [
+  C("德運", [W("莫文康","S. Foreman"), W("林苡泰","(大機)跟機"), W("潘偉文","(大機)帶機"), W("梁金明（新）","焊工"), W("梁杰龍","焊工"), W("陳煜尤","吊機機手"), W("邱志成","什項"), W("梁金明","灌漿什項")])
+]);
+h["Q2281 牛潭尾水廠|其他"] = R("2026-12-05", [
+  C("德運", [W("姚浩嵐","Foreman"), W("黃智平","Foreman"), W("王東成","大機機手"), W("Sam"), W("蔡建邦","(大機)跟機"), W("郭鍵俊","吊機機手"), W("陳隨源","(大機)跟機"), W("單俊賢","灌漿什項"), W("張永峰","焊工"), W("黃仲謙","焊工"), W("李耀竣","焊工"), W("鍾應雄","吊機機手"), W("戴文奕","(大機)機手"), W("吳海洲","(大機)跟機"), W("温偉業","(大機)跟機"), W("梁恩雄","吊機機手"), W("嚴健忠","炮機機手"), W("曾潤祥","焊工"), W("梁啟華","焊工 (BP)"), W("Khan Adil","(大機)跟機"), W("黃志傑","(大機)跟機"), W("毛栢威","(大機)帶機"), W("Ali")]),
+  C("鼎泰", [W("黃永華"), W("李漢斌"), W("李大年"), W("曾輝平")]),
+  C("富聲", [W("岑永漢"), W("吳忠在")])
+]);
+h["Q2258 學校加 Lift|其他"] = R("2026-12-05", [
+  C("德運", [W("林文杰","Foreman"), W("簡瓦卡","叻架"), W("簡法漢","叻架")])
+]);
+return h;
+})();
+function loadSaved(){
+try {
+var raw = localStorage.getItem(LS_KEY);
+return raw? JSON.parse(raw): null;
+} catch (e) { return null;}
+}
+function loadHistory(){
+try {
+var raw = localStorage.getItem(LS_HIST);
+var h = raw ? JSON.parse(raw) : null;
+return (h && typeof h === "object") ? h : {};
+} catch (e) { return {}; }
+}
+function currentKey(){
+var s = resolvedSite(), sec = resolvedSection();
+var sv = s.custom || (s.value === "其他" ? "" : s.value);
+var scv = sec.custom || sec.value;
+if (!sv || !scv) return null;
+return { key: sv + "|" + scv, site: sv, section: scv };
+}
+function findPrevRecord(key, formDate){
+var list = loadHistory()[key] || [];
+var best = null;
+list.forEach(function(r){
+if (!r || !r.companies) return;
+if (formDate && r.date && r.date > formDate) return;
+if (!best || (r.date || "") > (best.date || "")) best = r;
+});
+var preset = PRESET_HISTORY[key];
+if (preset && (!formDate || !preset.date || preset.date <= formDate) && (!best || (preset.date || "") > (best.date || ""))) best = preset;
+if (best) return best;
+var leg = loadSaved();
+if (leg && leg.companies){
+if (leg.site && leg.section && (leg.site + "|" + leg.section) !== key) return null;
+if (formDate && leg.date && leg.date > formDate) return null;
+return leg;
+}
+return null;
+}
+function savedWorkersFor(name){
+var k = currentKey();
+if (k){
+var rec = findPrevRecord(k.key, $("f-date").value);
+if (rec && rec.companies){
+var out1 = null;
+rec.companies.forEach(function(c){ if ((c.name || "").trim() === name) out1 = c.workers; });
+if (out1) return out1;
+}
+}
+var saved = loadSaved();
+if (!saved || !saved.companies) return null;
+var out = null;
+saved.companies.forEach(function(c){ if ((c.name || "").trim() === name) out = c.workers;});
+return out;
+}
+function maybePrefill(co){
+var nm = co.name.trim();
+if (!nm || co._pf === nm) return false;
+co._pf = nm;
+var has = co.workers.some(function(w){ return w.name.trim();});
+if (has) return false;
+var sw = savedWorkersFor(nm);
+if (!sw || !sw.length) return false;
+co.workers = sw.filter(function(w){ return w.name;}).map(function(w){
+var nw = mkWorker(w.name, w.job || "");
+nw.zhong = false; nw.ot = false;
+return nw;
+});
+return co.workers.length > 0;
+}
+function prefillAll(){
+var changed = false;
+state.companies.forEach(function(co){ if (maybePrefill(co)) changed = true;});
+if (changed) renderCompanies();
+refresh();
+}
+
+/* ---------- 揀好地盤＋Section：即刻入返對上一次（通常昨日）嗰班人名 ---------- */
+var undoSnapshot = null, pendingLoad = null;
+function hideAutoload(){ $("autoload-notice").style.display = "none"; }
+function recordWorkerCount(rec){
+var n = 0;
+(rec.companies || []).forEach(function(c){ (c.workers || []).forEach(function(w){ if (w.name) n++; }); });
+return n;
+}
+function applyRecord(rec, k){
+undoSnapshot = state.companies;
+var cos = [];
+(rec.companies || []).forEach(function(c){
+var ws = (c.workers || []).filter(function(w){ return w.name; }).map(function(w){
+var nw = mkWorker(w.name, w.job || "");
+nw.zhong = false; nw.ot = false;
+return nw;
+});
+if (ws.length) cos.push({ id: uid++, name: c.name || "", workers: ws, _pf: (c.name || "").trim() });
+});
+if (!cos.length) return false;
+state.companies = cos;
+state.formTouched = false;
+state.autoLoaded = true;
+pendingLoad = null;
+renderCompanies(); refresh();
+$("autoload-text").textContent = "已自動入返 " + dateLabel(rec.date) + "「" + k.site + " · " + k.section + "」嗰班人名，共 " + recordWorkerCount(rec) + " 人（淨係名，中值／OT 未剔，要當日自己剔）。";
+$("autoload-load").style.display = "none";
+var ub = $("autoload-undo"); ub.textContent = "撤銷"; ub.style.display = "";
+$("autoload-notice").style.display = "flex";
+return true;
+}
+function tryAutoLoad(){
+var k = currentKey();
+if (!k) return;
+var stamp = k.key + "@" + $("f-date").value;
+if (state.autoStamp === stamp) return;
+state.autoStamp = stamp;
+var rec = findPrevRecord(k.key, $("f-date").value);
+if (!rec || recordWorkerCount(rec) === 0){
+if (state.autoLoaded && !state.formTouched){
+state.companies = [ { id: uid++, name: "德運", workers: [] } ];
+state.autoLoaded = false; undoSnapshot = null;
+renderCompanies(); refresh();
+}
+hideAutoload();
+return;
+}
+if (allEntries().length > 0 && state.formTouched){
+pendingLoad = { rec: rec, k: k };
+$("autoload-text").textContent = "「" + k.site + " · " + k.section + "」喺 " + dateLabel(rec.date) + " 有 " + recordWorkerCount(rec) + " 人出勤過，㩒「載入」即刻入返嗰班人名（淨係名）。";
+$("autoload-load").style.display = "";
+var ub2 = $("autoload-undo"); ub2.textContent = "唔使"; ub2.style.display = "";
+$("autoload-notice").style.display = "flex";
+return;
+}
+applyRecord(rec, k);
+}
+$("autoload-undo").addEventListener("click", function(){
+if (pendingLoad){ pendingLoad = null; hideAutoload(); return; }
+if (undoSnapshot){
+state.companies = undoSnapshot; undoSnapshot = null; state.autoLoaded = false;
+renderCompanies(); refresh(); hideAutoload(); toast("已撤銷自動入名");
+}
+});
+$("autoload-load").addEventListener("click", function(){
+if (!pendingLoad) return;
+var p = pendingLoad; pendingLoad = null;
+if (applyRecord(p.rec, p.k)) toast("已入返 " + recordWorkerCount(p.rec) + " 人");
+});
+
+/* ---------- 德運名單揀人 ---------- */
+var pickerCI = -1;
+function openPicker(ci){
+pickerCI = ci;
+var co = state.companies[ci];
+var present = {};
+co.workers.forEach(function(w){ if (w.name.trim()) present[w.name.trim()] = true;});
+var h = "";
+ROSTER.forEach(function(r){
+h += '<label class="prow"><input type="checkbox" data-pname="' + esc(r.name) + '"' + (present[r.name]? " checked": "") + ' /><span class="pname">' + esc(r.name) + '</span>' + (r.job? '<span class="w-job">' + esc(r.job) + '</span>': '') + '</label>';
+});
+$("picker-list").innerHTML = h;
+$("picker-search").value = "";
+$("picker-list").querySelectorAll(".prow").forEach(function(row){ row.style.display = "";});
+$("picker").style.display = "flex";
+updatePickerCount();
+}
+function updatePickerCount(){
+var n = $("picker-list").querySelectorAll("input[type=checkbox]:checked").length;
+$("picker-count").textContent = "已揀 " + n + " 人";
+}
+$("picker-list").addEventListener("change", updatePickerCount);
+$("picker-search").addEventListener("input", function(){
+var q = $("picker-search").value.trim();
+$("picker-list").querySelectorAll(".prow").forEach(function(row){
+row.style.display = (!q || row.textContent.indexOf(q)!== -1)? "": "none";
+});
+});
+$("picker-cancel").addEventListener("click", function(){ $("picker").style.display = "none";});
+$("picker-done").addEventListener("click", function(){
+if (pickerCI < 0 || !state.companies[pickerCI]){ $("picker").style.display = "none"; return;}
+var co = state.companies[pickerCI];
+var checked = {};
+$("picker-list").querySelectorAll("input[type=checkbox]").forEach(function(cb){ if (cb.checked) checked[cb.dataset.pname] = true;});
+var rosterNames = {};
+ROSTER.forEach(function(r){ rosterNames[r.name] = r.job;});
+co.workers = co.workers.filter(function(w){
+var nm = w.name.trim();
+if (!nm) return false;
+if (!(nm in rosterNames)) return true;
+return !!checked[nm];
+});
+var have = {};
+co.workers.forEach(function(w){ have[w.name.trim()] = true;});
+ROSTER.forEach(function(r){ if (checked[r.name] && !have[r.name]) co.workers.push(mkWorker(r.name, r.job));});
+$("picker").style.display = "none";
+state.formTouched = true;
+renderCompanies(); refresh();
+toast("已更新德運名單，共 " + co.workers.filter(function(w){ return w.name.trim();}).length + " 人");
+});
+
+/* ---------- 基本資料輸入 ---------- */
+["f-site-custom","f-section-custom","f-foreman-custom","f-progress","f-qty","f-issue","f-tomorrow","f-date"].forEach(function(id){
+$(id).addEventListener("input", refresh);
+$(id).addEventListener("change", refresh);
+});
+$("f-site-custom").addEventListener("change", tryAutoLoad);
+$("f-section-custom").addEventListener("change", tryAutoLoad);
+$("f-date").addEventListener("change", tryAutoLoad);
+
+/* ---------- 交表 ---------- */
+function showError(msg){
+var e = $("err-box");
+e.textContent = msg; e.classList.add("show");
+e.scrollIntoView({ behavior: "smooth", block: "center"});
+}
+function clearError(){ $("err-box").classList.remove("show");}
+function validate(){
+if (!$("f-date").value) return "未揀日期。";
+var site = resolvedSite();
+if (!site.value) return "未揀地盤。";
+if (site.value === "其他" &&!site.custom) return "揀咗「其他」地盤，要打返地盤名。";
+var sec = resolvedSection();
+if (!sec.value) return "未揀位置 / Section。";
+var fm = resolvedForeman();
+if (!fm.value) return "未揀 Foreman。";
+if (fm.value === "其他" &&!fm.custom) return "Foreman 揀咗「其他」，要打返 Foreman 名。";
+if (totals().total === 0) return "未有任何工人，至少加一位。";
+return "";
+}
+/* ---------- 交表：直接傳入 Google 表格後台（office 喺後台睇，唔使出 CSV） ---------- */
+var GFORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSeZeg3mF-L2rBuiRQDbh90dgDFU0TdegZig79Pnoqm7lFNwAg/formResponse";
+var GF = {
+  date: "entry.2044643121",
+  site: "entry.288748230",
+  section: "entry.463851037",
+  company: "entry.1199227841",
+  foreman: "entry.1497177179",
+  other: "entry.380861411",
+  workers: "entry.2052061967",
+  progress: "entry.368111530",
+  qty: "entry.1753683014",
+  otzhong: "entry.824809197",
+  issue: "entry.1555243787",
+  tomorrow: "entry.2123302673"
+};
+function currentRecord(){
+var site = resolvedSite(), sec = resolvedSection(), fm = resolvedForeman();
+return {
+date: $("f-date").value,
+site: site.custom || site.value,
+section: sec.custom || sec.value,
+foreman: fm.custom || fm.value,
+progress: $("f-progress").value.trim(),
+qty: $("f-qty").value.trim(),
+issue: $("f-issue").value.trim(),
+tomorrow: $("f-tomorrow").value.trim(),
+entries: allEntries()
+};
+}
+var lastRecord = null;
+function buildGoogleParams(rec){
+var companies = [], seenCo = {};
+rec.entries.forEach(function(e){
+var cn = e.company || "（未填公司）";
+if (!seenCo[cn]){ seenCo[cn] = true; companies.push(cn); }
+});
+var workerLines = rec.entries.map(function(e){ return e.name + "（" + (e.company || "（未填公司）") + "）"; });
+var otLines = rec.entries.map(function(e){ return e.name + "：中值" + (e.zhong ? "有" : "無") + "，OT" + (e.ot ? "有" : "無"); });
+var t = totals();
+var p = new URLSearchParams();
+p.set(GF.date, rec.date);
+p.set(GF.site, rec.site);
+p.set(GF.section, rec.section);
+p.set(GF.company, companies.join("、"));
+p.set(GF.foreman, rec.foreman);
+p.set(GF.other, "總人數：" + t.total + " 人｜中值：" + t.zhong + " 人｜有 OT：" + t.ot + " 人");
+p.set(GF.workers, workerLines.join("\n"));
+p.set(GF.progress, rec.progress || "");
+p.set(GF.qty, rec.qty || "");
+p.set(GF.otzhong, otLines.join("\n"));
+p.set(GF.issue, rec.issue || "");
+p.set(GF.tomorrow, rec.tomorrow || "");
+return p;
+}
+var GFORM_VIEW = "https://docs.google.com/forms/d/e/1FAIpQLSeZeg3mF-L2rBuiRQDbh90dgDFU0TdegZig79Pnoqm7lFNwAg/viewform";
+function buildPrefillURL(rec){
+return GFORM_VIEW + "?usp=pp_url&" + buildGoogleParams(rec).toString();
+}
+/* 交表方法一：用真正嘅表格 POST 入隱藏 iframe（同 Google 表格自己交表同一機制，
+   唔受 CORS 同登入轉址影響，係最穩陣嘅方法；iframe 載入到 Google 回覆頁就當成功） */
+function submitViaForm(rec){
+return new Promise(function(resolve, reject){
+var form = $("gf-form"), frame = $("gf-frame");
+form.setAttribute("action", GFORM_ACTION);
+form.innerHTML = "";
+buildGoogleParams(rec).forEach(function(v, k){
+var inp = document.createElement("input");
+inp.type = "hidden"; inp.name = k; inp.value = v;
+form.appendChild(inp);
+});
+var done = false;
+var timer = setTimeout(function(){
+if (!done){ done = true; frame.onload = null; reject(new Error("form-timeout")); }
+}, 15000);
+frame.onload = function(){
+if (done) return;
+done = true; clearTimeout(timer); resolve();
+};
+try { form.submit(); }
+catch (e){ if (!done){ done = true; clearTimeout(timer); reject(e); } }
+});
+}
+/* 交表方法二：fetch（方法一唔得先用） */
+function submitViaFetch(rec){
+var ctrl = ("AbortController" in window) ? new AbortController() : null;
+var timer = null;
+var opts = {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+body: buildGoogleParams(rec).toString()
+};
+if (ctrl){
+opts.signal = ctrl.signal;
+timer = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 15000);
+}
+return fetch(GFORM_ACTION, opts).then(function(){
+if (timer) clearTimeout(timer);
+}, function(e){
+if (timer) clearTimeout(timer);
+throw e;
+});
+}
+function submitToGoogle(rec){
+return submitViaForm(rec).catch(function(){
+return submitViaFetch(rec);
+});
+}
+function saveLocal(){
+try {
+var rec0 = currentRecord();
+var data = {
+date: $("f-date").value,
+site: rec0.site, section: rec0.section,
+companies: state.companies.map(function(co){
+return { name: co.name, workers: co.workers.filter(function(w){ return w.name.trim();}).map(function(w){
+return { name: w.name.trim(), job: w.job, zhong:!!w.zhong, ot:!!w.ot};
+})};
+})
+};
+localStorage.setItem(LS_KEY, JSON.stringify(data));
+if (rec0.site && rec0.section){
+var key = rec0.site + "|" + rec0.section;
+var hist = loadHistory();
+var list = (hist[key] || []).filter(function(r){ return r.date !== data.date; });
+list.push(data);
+list.sort(function(a, b){ return (a.date || "") < (b.date || "") ? -1 : 1; });
+while (list.length > 14) list.shift();
+hist[key] = list;
+localStorage.setItem(LS_HIST, JSON.stringify(hist));
+}
+} catch (e) { /* 存唔到都照交表 */}
+}
+var submitting = false;
+function doSubmit(){
+if (submitting) return;
+clearError();
+var err = validate();
+if (err){ showError(err); return; }
+saveLocal();
+lastRecord = currentRecord();
+submitting = true;
+var btn = $("btn-submit");
+btn.disabled = true;
+btn.textContent = "交緊表…";
+submitToGoogle(lastRecord).then(function(){
+submitting = false;
+btn.disabled = false;
+btn.textContent = "交表";
+$("fallback-area").style.display = "none";
+var t = totals();
+$("success-detail").textContent = dateLabel($("f-date").value) + " · " + t.total + " 人 · 中值 " + t.zhong + " 人 · 有 OT " + t.ot + " 人。張表已經傳入 office 後台（Google 表格），office 喺後台就睇到同對數，唔使再出 CSV 或者傳檔案。呢張表啲人名亦已存喺呢部手機（按地盤＋Section 分開存），聽日揀返同一個地盤同 Section 就會自動入返，中值同 OT 到時再剔。";
+$("submit-area").style.display = "none";
+$("success-area").style.display = "block";
+$("success-area").scrollIntoView({ behavior: "smooth", block: "center" });
+toast("已交表，已入 office 後台");
+}, function(){
+submitting = false;
+btn.disabled = false;
+btn.textContent = "交表";
+$("btn-gform").href = buildPrefillURL(lastRecord);
+$("fallback-area").style.display = "block";
+showError("交唔到表：可能係網絡問題。請檢查網絡再撳「交表」；或者撳下面「開 Google 表格直接交表」，資料已預先填好，喺嗰度撳「提交」就得。");
+});
+}
+$("btn-submit").addEventListener("click", doSubmit);
+$("btn-copy-report").addEventListener("click", function(){
+var txt = buildReport();
+function done(){ toast("報告文字已複製"); }
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(done, function(){ toast("複製唔到，請長按報告文字自己複製"); });
+} else { toast("呢部機唔支援一撳複製，請長按報告文字自己複製"); }
+});
+
+$("btn-new-form").addEventListener("click", function(){
+state.companies = [ { id: uid++, name: "德運", workers: []}];
+state.autoStamp = ""; state.formTouched = false; state.autoLoaded = false;
+pendingLoad = null; undoSnapshot = null; hideAutoload();
+$("f-progress").value = ""; $("f-qty").value = ""; $("f-issue").value = ""; $("f-tomorrow").value = "";
+$("f-date").value = todayStr();
+$("submit-area").style.display = "block";
+$("success-area").style.display = "none";
+$("fallback-area").style.display = "none";
+clearError();
+renderCompanies();
+prefillAll();
+tryAutoLoad();
+window.scrollTo({ top: 0, behavior: "smooth"});
+toast("新一張表，上一張表啲人名已自動入返");
+});
+
+/* ---------- 初始化 ---------- */
+$("f-date").value = todayStr();
+renderChips();
+renderCompanies();
+prefillAll();
+refresh();
+</script>
+</body>
+</html>
